@@ -4,77 +4,107 @@
   box-sizing: border-box;
 }
 
-:root {
-  --color-bg: #0f1117;
-  --color-surface: #1a1d27;
-  --color-border: #2a2d3a;
-  --color-text: #e8eaf0;
-  --color-muted: #9ca3af;
-  --color-accent: #4f86f7;
-  --color-low: #34d399;
-  --color-high: #f87171;
-  --color-norgespris: #ff0000;
+// Apple system palette (iOS grouped style). The --color-* names are kept from the
+// original theme so chart and component code reading them keeps working; only the
+// values follow Apple's semantic colours (systemGroupedBackground, label, separator…).
+@mixin dark-tokens {
+  --color-bg: #000000; // systemGroupedBackground
+  --color-surface: #1c1c1e; // secondarySystemGroupedBackground
+  --color-surface-2: #2c2c2e; // tertiary — fields and nested surfaces
+  --color-border: rgba(84, 84, 88, 0.6); // separator
+  --color-text: #ffffff; // label
+  --color-muted: rgba(235, 235, 245, 0.6); // secondaryLabel
+  --color-fill: rgba(120, 120, 128, 0.24); // secondarySystemFill
+  --color-accent: #0a84ff; // systemBlue
+  --color-accent-fill: #0974df; // white text ≥ 4.5:1
+  --color-accent-text: #0a84ff; // accent-coloured text ≥ 4.5:1
+  --color-low: #30d158; // systemGreen
+  --color-high: #ff453a; // systemRed
+  --color-norgespris: #ff453a;
+  --segment-selected: #636366;
+
+  --glass-bg: rgba(30, 30, 32, 0.62);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
 
   --line-drop-shadow: none;
+  color-scheme: dark;
+}
+
+@mixin light-tokens {
+  --color-bg: #f2f2f7;
+  --color-surface: #ffffff;
+  --color-surface-2: #f2f2f7;
+  --color-border: rgba(60, 60, 67, 0.29);
+  --color-text: #000000;
+  --color-muted: rgba(60, 60, 67, 0.73);
+  --color-fill: rgba(120, 120, 128, 0.12);
+  --color-accent: #007aff;
+  --color-accent-fill: #0071ec;
+  --color-accent-text: #0062ce; // systemBlue is only 3.6:1 as text on #f2f2f7
+  // Darker accessible variants: systemGreen/systemRed fail 4.5:1 as text on white.
+  --color-low: #1e7b34;
+  --color-high: #d70015;
+  --color-norgespris: #ff3b30;
+  --segment-selected: #ffffff;
+
+  --glass-bg: rgba(255, 255, 255, 0.68);
+  --glass-border: rgba(255, 255, 255, 0.7);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.14);
+
+  --line-drop-shadow: drop-shadow(0 0 0.8px rgba(0, 0, 0, 0.45));
+  color-scheme: light;
+}
+
+:root {
+  @include dark-tokens;
+
+  --glass-blur: blur(24px) saturate(180%);
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-pill: 999px;
+
+  // Apple's sheet curve — fast start, long gentle settle, no overshoot (critically damped).
+  --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-fast: 0.15s;
+  --dur-base: 0.35s;
+
+  --font-system:
+    -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
 }
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme='dark']) {
-    --color-bg: #f5f7fa;
-    --color-surface: #ffffff;
-    --color-border: #e2e8f0;
-    --color-text: #1a202c;
-    --color-muted: #718096;
-    --color-accent: #3b70e8;
-    --color-low: #059669;
-    --color-high: #dc2626;
-
-    --line-drop-shadow: drop-shadow(0 0 0.8px rgba(0, 0, 0, 0.45));
+    @include light-tokens;
   }
 }
 
 :root[data-theme='light'] {
-  --color-bg: #f5f7fa;
-  --color-surface: #ffffff;
-  --color-border: #e2e8f0;
-  --color-text: #1a202c;
-  --color-muted: #718096;
-  --color-accent: #3b70e8;
-  --color-low: #059669;
-  --color-high: #dc2626;
-
-  --line-drop-shadow: drop-shadow(0 0 0.8px rgba(0, 0, 0, 0.45));
-}
-
-input[type='date'] {
-  color-scheme: dark;
-}
-
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark']) input[type='date'] {
-    color-scheme: light;
-  }
-}
-
-:root[data-theme='light'] input[type='date'] {
-  color-scheme: light;
-}
-
-:root[data-theme='dark'] input[type='date'] {
-  color-scheme: dark;
+  @include light-tokens;
 }
 
 :root[data-theme='dark'] {
-  --color-bg: #0f1117;
-  --color-surface: #1a1d27;
-  --color-border: #2a2d3a;
-  --color-text: #e8eaf0;
-  --color-muted: #9ca3af;
-  --color-accent: #4f86f7;
-  --color-low: #34d399;
-  --color-high: #f87171;
+  @include dark-tokens;
+}
 
-  --line-drop-shadow: none;
+// Translucency off: glass becomes solid, frostier surfaces.
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-bg: var(--color-surface) !important;
+    --glass-blur: none;
+  }
+}
+
+// Increased contrast: defined edges, stronger separators and secondary text.
+@media (prefers-contrast: more) {
+  :root {
+    --glass-bg: var(--color-surface) !important;
+    --glass-blur: none;
+    --glass-border: var(--color-text) !important;
+    --color-border: var(--color-muted) !important;
+    --color-muted: var(--color-text) !important;
+  }
 }
 
 html,
@@ -83,15 +113,45 @@ body {
   padding: 0;
   background: var(--color-bg);
   color: var(--color-text);
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
+  font-family: var(--font-system);
   font-size: 16px;
   line-height: 1.5;
+  letter-spacing: -0.006em;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  text-size-adjust: 100%;
+}
+
+// Ease light ↔ dark rather than jumping the whole viewport's brightness.
+body {
+  transition:
+    background-color var(--dur-base) ease,
+    color var(--dur-base) ease;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+  letter-spacing: inherit;
+}
+
+// Feedback on press, not on release — and instant.
+button {
+  transition-property: transform, background-color, color, opacity, box-shadow, border-color;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-apple);
+
+  &:active:not(:disabled) {
+    transform: scale(0.96);
+    transition-duration: 80ms;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 a {
@@ -100,5 +160,21 @@ a {
 
   &:hover {
     text-decoration: underline;
+  }
+}
+
+// Reduced motion: no scaling, sliding or spinning — keep short cross-fades only.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-property: opacity, color, background-color, border-color !important;
+    transition-duration: 150ms !important;
+  }
+
+  button:active:not(:disabled) {
+    transform: none;
   }
 }

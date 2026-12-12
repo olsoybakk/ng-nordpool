@@ -1,13 +1,16 @@
 .dashboard {
   max-width: 1100px;
   margin: 0 auto;
-  padding: 1.5rem 1.5rem 1rem;
+  padding: 1.5rem max(1.5rem, env(safe-area-inset-right)) 1rem
+    max(1.5rem, env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
   gap: 1rem;
 
   @media (max-width: 640px) {
-    padding-bottom: 2.5rem;
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+    padding-bottom: calc(2.5rem + env(safe-area-inset-bottom));
   }
 
   // Fit-to-viewport layout for line mode. Opted out on narrow, portrait and short
@@ -29,14 +32,24 @@
   flex-direction: column;
   gap: 0.25rem;
 
+  // Portrait: a translucent bar that content scrolls beneath, separated by a hairline
+  // rather than an opaque strip with a hard divider.
   @media (orientation: portrait) {
     position: sticky;
     top: 0;
     z-index: 100;
     margin: -1.5rem -1.5rem 0;
-    padding: 1rem 1.5rem;
-    background: var(--color-bg);
-    border-bottom: 1px solid var(--color-border);
+    padding: calc(0.75rem + env(safe-area-inset-top)) 1.5rem 0.75rem;
+    background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: 0 0.5px 0 var(--color-border);
+
+    @media (max-width: 640px) {
+      margin: -1.5rem -1rem 0;
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
   }
 }
 
@@ -50,9 +63,16 @@
 
 .dashboard__title {
   margin: 0;
-  font-size: 1.75rem;
-  font-weight: 800;
+  // iOS Large Title: 34pt, bold, tight leading, negative tracking.
+  font-size: 2.125rem;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.022em;
   color: var(--color-text);
+
+  @media (max-width: 640px) {
+    font-size: 1.75rem;
+  }
   display: flex;
   align-items: center;
   gap: 0.4rem;
@@ -65,13 +85,14 @@
 .dashboard__tagline {
   margin: 0;
   color: var(--color-muted);
-  font-size: 0.9rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
 }
 
 .dashboard__header-actions {
   position: fixed;
-  top: 1rem;
-  right: 1.5rem;
+  top: calc(1rem + env(safe-area-inset-top));
+  right: max(1.5rem, env(safe-area-inset-right));
   z-index: 200;
   display: flex;
   flex-direction: column;
@@ -85,24 +106,27 @@
   gap: 0.5rem;
 }
 
-.hamburger-btn {
+.hamburger-btn,
+.theme-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--color-muted);
+  border: 0.5px solid var(--glass-border);
+  border-radius: 50%;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  color: var(--color-text);
   cursor: pointer;
-  transition: color 0.15s;
   flex-shrink: 0;
 
   &:hover,
-  &--active {
-    color: var(--color-text);
+  &.hamburger-btn--active {
+    background: color-mix(in srgb, var(--glass-bg) 70%, var(--color-fill));
   }
 }
 
@@ -110,13 +134,25 @@
   position: absolute;
   top: calc(100% + 0.5rem);
   right: 0;
-  min-width: 180px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  min-width: 220px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 0.5px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--glass-shadow);
   z-index: 300;
   overflow: hidden;
+  // Grows out of the button that opened it.
+  transform-origin: top right;
+  transition:
+    opacity var(--dur-base) var(--ease-apple),
+    transform var(--dur-base) var(--ease-apple);
+
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.85);
+  }
 
   &__lang-badge {
     font-size: 0.7rem;
@@ -130,85 +166,66 @@
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    padding: 0.6rem 0.85rem;
-    border-bottom: 1px solid var(--color-border);
-    font-size: 0.75rem;
+    padding: 0.6rem 1rem;
+    border-bottom: 0.5px solid var(--color-border);
+    font-size: 0.8125rem;
     color: var(--color-muted);
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.03em;
   }
 
   &__item {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.6rem;
     width: 100%;
-    padding: 0.6rem 0.85rem;
+    min-height: 44px;
+    padding: 0.6rem 1rem;
     border: none;
     background: transparent;
     color: var(--color-text);
-    font-size: 0.825rem;
-    font-weight: 500;
+    font-size: 1rem;
+    font-weight: 400;
     text-align: left;
     cursor: pointer;
-    transition:
-      background 0.12s,
-      color 0.12s;
 
-    &:hover {
-      background: color-mix(in srgb, var(--color-accent) 10%, transparent);
-      color: var(--color-accent);
+    // Inset separator between items, iOS-list style.
+    & + & {
+      box-shadow: inset 0 0.5px 0 var(--color-border);
     }
 
-    &--danger:hover {
-      background: color-mix(in srgb, var(--color-high) 12%, transparent);
+    &:hover {
+      background: var(--color-fill);
+    }
+
+    &:active:not(:disabled) {
+      transform: none;
+      background: var(--color-fill);
+    }
+
+    &--danger {
       color: var(--color-high);
     }
   }
 }
 
-.theme-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--color-muted);
-  cursor: pointer;
-  transition: color 0.15s;
-  flex-shrink: 0;
-
-  &:hover {
-    color: var(--color-text);
-  }
-}
-
 // Standalone VAT / Norgespris toggle buttons (outside the segmented chart-toggle)
 .toggle-btn:not(.chart-toggle .toggle-btn) {
-  padding: 0.3rem 0.65rem;
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-  background: var(--color-surface);
-  color: var(--color-muted);
-  font-size: 0.8rem;
+  min-height: 32px;
+  padding: 0.3rem 0.85rem;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-fill);
+  color: var(--color-text);
+  font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
-  transition:
-    border-color 0.15s,
-    color 0.15s;
 
   &:hover:not(:disabled) {
-    color: var(--color-text);
-    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-fill) 100%, var(--color-text) 6%);
   }
 
   &.toggle-btn--active {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
+    background: var(--color-accent-fill);
     color: #fff;
     box-shadow: none;
   }
@@ -220,44 +237,74 @@
   }
 }
 
+// iOS segmented control: the selected segment is a single thumb that slides between
+// the two (equal-width) segments instead of each button painting its own background.
 .chart-toggle {
-  display: flex;
-  gap: 2px;
-  background: var(--color-border);
-  border-radius: 7px;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--color-fill);
+  border-radius: 9px;
   padding: 2px;
   flex-shrink: 0;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: 2px;
+    width: calc(50% - 2px);
+    border-radius: 7px;
+    background: var(--segment-selected);
+    border: 0.5px solid rgba(0, 0, 0, 0.04);
+    box-shadow:
+      0 3px 8px rgba(0, 0, 0, 0.12),
+      0 3px 1px rgba(0, 0, 0, 0.04);
+    transition: transform var(--dur-base) var(--ease-apple);
+  }
+
+  &--bar::before {
+    transform: translateX(100%);
+  }
+
+  .toggle-btn {
+    position: relative;
+    justify-content: center;
+    min-height: 28px;
+
+    &--active {
+      background: transparent;
+      box-shadow: none;
+    }
+
+    &:active:not(:disabled) {
+      transform: none;
+      opacity: 0.6;
+    }
+  }
 }
 
 .toggle-btn {
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.3rem 0.75rem;
+  padding: 0.3rem 0.85rem;
   border: none;
-  border-radius: 5px;
+  border-radius: 7px;
   background: transparent;
-  color: var(--color-muted);
-  font-size: 0.8rem;
-  font-weight: 600;
+  color: var(--color-text);
+  font-size: 0.8125rem;
+  font-weight: 500;
   cursor: pointer;
-  transition:
-    background 0.15s,
-    color 0.15s;
 
   svg {
     flex-shrink: 0;
     fill: currentColor;
   }
 
-  &:hover {
-    color: var(--color-text);
-  }
-
   &--active {
-    background: var(--color-surface);
-    color: var(--color-text);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    font-weight: 600;
   }
 }
 
@@ -280,7 +327,7 @@
 .dashboard__table--loading {
   opacity: 0.4;
   pointer-events: none;
-  transition: opacity 0.2s;
+  transition: opacity var(--dur-base) ease;
 }
 
 .dashboard__chart {
@@ -303,21 +350,25 @@
   position: absolute;
   inset: 0;
   z-index: 10;
-  background: color-mix(in srgb, var(--color-bg) 55%, transparent);
-  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-bg) 45%, transparent);
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
 }
 
+// iOS-style activity indicator: eight fading spokes, rotated in 8 discrete steps.
 .spinner {
-  width: 24px;
-  height: 24px;
-  border: 2px solid var(--color-border);
-  border-top-color: var(--color-accent);
-  border-radius: 50%;
-  animation: spin 0.7s linear infinite;
+  width: 28px;
+  height: 28px;
+  background: repeating-conic-gradient(var(--color-muted) 0 22deg, transparent 0 45deg);
+  // Ring mask makes the wedges read as spokes; the conic mask fades their tail.
+  mask:
+    radial-gradient(circle, transparent 38%, #000 40% 70%, transparent 72%),
+    conic-gradient(transparent 10%, #000);
+  mask-composite: intersect;
+  animation: spin 0.8s steps(8) infinite;
 }
 
 @keyframes spin {
@@ -328,11 +379,10 @@
 
 .error-banner {
   padding: 0.75rem 1rem;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--color-high) 12%, var(--color-surface));
-  border: 1px solid var(--color-high);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-high) 14%, var(--color-surface));
   color: var(--color-high);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
 }
 
 .chart-header {
@@ -357,36 +407,42 @@
 
 .section-title {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
+  // iOS Title 3
+  font-size: 1.25rem;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   color: var(--color-text);
 }
 
 .toast {
   position: fixed;
-  bottom: 1.5rem;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
   z-index: 9000;
-  padding: 0.55rem 1rem;
-  background: var(--color-bg);
-  border: 1px solid var(--color-accent);
-  border-radius: 8px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  padding: 0.7rem 1.25rem;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 0.5px solid var(--glass-border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--glass-shadow);
   color: var(--color-text);
-  font-size: 0.85rem;
+  font-size: 0.9375rem;
   font-weight: 500;
   white-space: nowrap;
-  animation: toast-in 0.2s ease-out;
+  animation: toast-in var(--dur-base) var(--ease-apple);
 }
 
+// Rises from the edge it sits on, growing slightly as it arrives.
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateX(-50%) translateY(8px);
+    transform: translateX(-50%) translateY(16px) scale(0.92);
   }
   to {
     opacity: 1;
-    transform: translateX(-50%) translateY(0);
+    transform: translateX(-50%) translateY(0) scale(1);
   }
 }

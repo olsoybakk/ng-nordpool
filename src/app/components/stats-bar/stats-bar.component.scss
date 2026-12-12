@@ -19,33 +19,34 @@
 .stat {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.15rem;
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1.1rem;
   min-width: 0;
 
   @media (max-width: 640px) {
-    padding: 0.5rem 0.75rem;
+    padding: 0.65rem 0.85rem;
   }
 
   &--current {
-    border-color: var(--color-accent);
-    background: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface));
+    background: color-mix(in srgb, var(--color-accent) 14%, var(--color-surface));
   }
 
   &__label {
-    font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    // iOS Footnote — sentence case, not shouty uppercase.
+    font-size: 0.8125rem;
+    font-weight: 500;
     color: var(--color-muted);
   }
 
   &__value {
-    font-size: 1.1rem;
-    font-weight: 700;
+    // iOS Title 3, tabular figures so values don't jiggle as they change.
+    font-size: 1.25rem;
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    font-variant-numeric: tabular-nums;
     color: var(--color-text);
 
     &--low {
@@ -56,7 +57,7 @@
     }
 
     @media (max-width: 640px) {
-      font-size: 0.9rem;
+      font-size: 1.0625rem;
     }
   }
 

@@ -250,14 +250,14 @@ src/app/components/
                   and VAT factor in sequence, matching the chart's price transform.
   country-toggles/ Row of 7 flag buttons (one per country in COUNTRIES order) plus a
                   SYS chip, adding/removing whole countries. Its own full-width row under the chart
-                  header, separated by a border-top, so 12 buttons don't compete with the
-                  display toggles for the header row; flex-wrap gives 2–3 rows at 375px.
+                  header, separated by a hairline (inset box-shadow), so 12 buttons don't
+                  compete with the display toggles for the header row; flex-wrap gives 2–3 rows at 375px.
                   Flags are inline SVG in a shared 24×16 viewBox via a template @switch —
                   emoji flags render as bare letter pairs ("NO", "DK") on Windows, and a
                   template @switch avoids innerHTML and the sanitizer entirely.
-                  Inactive = opacity .45 + grayscale(1); active = full colour + accent
-                  border. The flag IS the content, so it is desaturated rather than
-                  recoloured the way the text toggles are.
+                  Pill chips on --color-fill. Inactive = opacity .45 + grayscale(1);
+                  active = full colour + accent-tinted background. The flag IS the content,
+                  so it is desaturated rather than recoloured the way the text toggles are.
                   The last enabled country's button is [disabled], mirroring the reducer
                   guard so the constraint is visible rather than a silent no-op.
                   A "Bare Norge" / "Norway only" reset appears whenever more than Norway
@@ -334,7 +334,7 @@ src/app/components/
                     `chart-math.spec.ts`), extracted out of the component for the
                     same reason.
                   Scrollbar: shown when zoomed; position:absolute at the bottom of
-                    .chart-outer with a surface background and border-top separator,
+                    .chart-outer with a surface background (no separator line),
                     so it never adds height to the card. A chart-outer--zoomed modifier
                     adds matching padding-bottom (20px desktop / 32px mobile) so axis
                     labels are not hidden behind it. touch-action:pan-x on the bar,
@@ -438,8 +438,8 @@ src/app/pages/
                     the active locale (nb-NO / en-GB); reacts to date, range, and
                     language changes. Returns '' for empty/invalid dates.
                   Theme toggle and hamburger menu button are `position:fixed` at
-                  top-right (`top:1rem; right:1.5rem; z-index:200`) so they stay
-                  pinned regardless of scroll or sticky-header state. The hamburger
+                  top-right (1rem / 1.5rem plus safe-area insets, `z-index:200`) as 36px
+                  round glass buttons, so they stay pinned regardless of scroll or sticky-header state. The hamburger
                   menu dropdown contains: build timestamp (`YYYY.MM.DD HH:mm`,
                   client timezone, from `BUILD_DATE` in build-info.ts), language
                   toggle, and a "Clear saved data" button that wipes localStorage
@@ -493,9 +493,21 @@ Price data is cached in `localStorage` via `PriceCacheService` (key `nordpool_pr
 
 ### Styling
 
-CSS custom properties in `src/styles.scss`. Dark mode default, light mode via `prefers-color-scheme: light`. Variables: `--color-bg`, `--color-surface`, `--color-border`, `--color-text`, `--color-muted`, `--color-accent`, `--color-low`, `--color-high`, `--line-drop-shadow` (dark shadow in light mode, `none` in dark mode).
+CSS custom properties in `src/styles.scss`, styled after Apple's iOS grouped look (see "Apple design language" below). Dark mode default, light mode via `prefers-color-scheme: light`. The token sets live in two SCSS mixins (`dark-tokens` / `light-tokens`) included by the three-state selectors, so each palette is written once. Variables: `--color-bg` (grouped background, `#000` / `#f2f2f7`), `--color-surface` (cards, `#1c1c1e` / `#fff`), `--color-surface-2`, `--color-border` (translucent separator), `--color-text`, `--color-muted` (secondaryLabel), `--color-fill` (translucent control fill), `--color-accent` (systemBlue), `--color-accent-fill` (background for white text, ≥4.5:1), `--color-accent-text` (blue text, ≥4.5:1 — plain systemBlue is only 3.6:1 on `#f2f2f7`), `--color-low`, `--color-high`, `--color-norgespris`, `--segment-selected`, `--glass-bg` / `--glass-border` / `--glass-shadow` / `--glass-blur`, `--radius-sm|md|pill` (10 / 14 / 999px), `--ease-apple` (`cubic-bezier(.32,.72,0,1)`), `--dur-fast` / `--dur-base`, `--font-system`, `--line-drop-shadow` (dark shadow in light mode, `none` in dark mode). The `--color-*` names predate the Apple refresh and were kept so chart code reading them is untouched. Light `--color-low` / `--color-high` are darker than Apple's systemGreen/systemRed because those fail 4.5:1 as text on white.
 
-Date inputs use `color-scheme` set in `src/styles.scss` following the same three-state pattern as the CSS variables (default dark, media-query light, explicit `[data-theme]` overrides) so the browser renders the native calendar icon and text at the correct contrast for each theme.
+`color-scheme` is set inside the token mixins, so native controls (date input calendar icon, select) follow the active theme, including the explicit `[data-theme]` override.
+
+#### Apple design language
+
+- **Two layers.** Content (cards, chart, table) is opaque `--color-surface` on `--color-bg`, with no borders. Glass (`--glass-bg` + `backdrop-filter: var(--glass-blur)`) is used **only** on the floating functional layer: the portrait sticky header, the theme/menu buttons, the hamburger menu, the area dropdown, the chart tooltip, the zoom/fullscreen buttons and the toast. Never put glass on a content card.
+- **Typography** follows the iOS type scale: Large Title (2.125rem, −0.022em tracking) for the app title, Title 3 for section titles and stat values, Footnote (0.8125rem) sentence-case for labels — no uppercase + letter-spaced labels. Numbers use `tabular-nums` (no `monospace`).
+- **Press feedback** is global: `button:active` scales to .96 in `styles.scss`. Rows and segments that shouldn't scale override it with `transform: none` + an opacity/fill change.
+- **Popovers grow from their trigger** via `@starting-style` (`transform-origin` at the trigger), with `--ease-apple` — no keyframes, so they're interruptible.
+- **Segmented control** (`.chart-toggle`): a single `::before` thumb slides between the two equal grid columns; `chart-toggle--bar` (bound in the dashboard template) translates it. Buttons inside don't paint their own active background.
+- **Activity indicator**: `.spinner` is an 8-spoke iOS-style indicator — `repeating-conic-gradient` spokes, a ring + conic fade mask, `steps(8)` rotation.
+- **Accessibility media queries** in `styles.scss`: `prefers-reduced-motion` (no transforms/animations, short cross-fades only), `prefers-reduced-transparency` (glass becomes opaque surface, no blur), `prefers-contrast: more` (opaque glass, solid borders, full-strength secondary text).
+- **Safe areas**: `index.html` sets `viewport-fit=cover`; the dashboard padding, sticky header, fixed buttons and toast use `env(safe-area-inset-*)`. `theme-color` and `apple-mobile-web-app-*` meta tags make the home-screen app blend with the status bar.
+- **Known deviations from Apple's HIG**, both deliberate: the in-app light/dark toggle (HIG says follow the system), and `user-scalable=no` in the viewport (needed so the chart's custom pinch-zoom isn't hijacked by page zoom).
 
 Theme toggle: `DashboardComponent` holds a `theme` signal (`'dark' | 'light'`) initialised from `window.matchMedia('(prefers-color-scheme: dark)')` on load. An `effect()` writes it to `document.documentElement` as `data-theme`. A `matchMedia` change listener keeps the signal in sync when the OS theme changes while the app is open. CSS uses `:root:not([data-theme='dark'])` in the media query and explicit `:root[data-theme='light']` / `:root[data-theme='dark']` blocks to handle all three states.
 
