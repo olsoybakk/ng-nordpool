@@ -165,7 +165,12 @@
             Strømstøtte
           </button>
 
-          <div class="chart-toggle" role="group" [attr.aria-label]="ls.t().chartTypeLabel">
+          <div
+            class="chart-toggle"
+            [class.chart-toggle--bar]="chartMode() === 'bar'"
+            role="group"
+            [attr.aria-label]="ls.t().chartTypeLabel"
+          >
             <button
               class="toggle-btn"
               [class.toggle-btn--active]="chartMode() === 'line'"

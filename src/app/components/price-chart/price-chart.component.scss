@@ -15,6 +15,7 @@
   inset: 0;
   z-index: 999;
   background: color-mix(in srgb, var(--color-bg) 40%, transparent);
+  -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   cursor: pointer;
 }
@@ -27,8 +28,7 @@
   flex-direction: column;
   min-height: 0;
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   padding: 0.75rem 0.5rem 0.5rem;
   overflow: hidden;
 
@@ -51,7 +51,8 @@
     inset: 24px; // FULLSCREEN_OUTER — keep in sync with .ts
     width: auto; // override base width:100% so left+right inset both apply
     z-index: 1000;
-    border-radius: 12px;
+    border-radius: 18px;
+    box-shadow: var(--glass-shadow);
     padding: 0.75rem; // FULLSCREEN_INNER (12px) — keep in sync with .ts
     display: flex;
     flex-direction: column;
@@ -67,7 +68,7 @@
     }
 
     .scroll-bar {
-      border-radius: 0 0 12px 12px;
+      border-radius: 0 0 18px 18px;
     }
   }
 }
@@ -80,22 +81,20 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 24px;
-  padding: 0 0.4rem;
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: 5px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-  color: var(--color-muted);
-  font-size: 0.75rem;
+  height: 26px;
+  padding: 0 0.6rem;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 0.5px solid var(--glass-border);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  color: var(--color-text);
+  border-radius: var(--radius-pill);
+  font-size: 0.8125rem;
   cursor: pointer;
-  transition:
-    color 0.15s,
-    box-shadow 0.15s;
 
   &:hover {
-    color: var(--color-text);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    background: color-mix(in srgb, var(--glass-bg) 70%, var(--color-fill));
   }
 }
 
@@ -107,18 +106,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   padding: 0;
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: 5px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-  color: var(--color-muted);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 0.5px solid var(--glass-border);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  color: var(--color-text);
+  border-radius: 50%;
   cursor: pointer;
-  transition:
-    color 0.15s,
-    box-shadow 0.15s;
 
   svg {
     width: 12px;
@@ -127,8 +125,7 @@
   }
 
   &:hover {
-    color: var(--color-text);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    background: color-mix(in srgb, var(--glass-bg) 70%, var(--color-fill));
   }
 }
 
@@ -146,12 +143,8 @@
   width: 100%;
   height: auto;
   display: block;
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
+  font-family: var(--font-system);
+  font-variant-numeric: tabular-nums;
 }
 
 .grid-line {
@@ -349,10 +342,12 @@
   position: fixed;
   z-index: 1001;
   pointer-events: none;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 0.5px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--glass-shadow);
   min-width: 210px;
   // Tall enough for all 20 areas plus Norgespris when the viewport allows; 70vh keeps it
   // inside a short window. The tooltip is pointer-events:none, so anything past this can't
@@ -367,11 +362,11 @@
     display: flex;
     flex-direction: column;
     gap: 0.1rem;
-    padding: 0.5rem 0.75rem 0.35rem;
-    font-size: 0.8rem;
-    font-weight: 700;
+    padding: 0.6rem 0.85rem 0.45rem;
+    font-size: 0.875rem;
+    font-weight: 600;
     color: var(--color-text);
-    border-bottom: 1px solid var(--color-border);
+    border-bottom: 0.5px solid var(--color-border);
     flex-shrink: 0;
   }
 
@@ -404,12 +399,14 @@
     grid-template-columns: 10px 1fr auto;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.2rem 0.75rem;
+    margin: 0 0.3rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 7px;
     font-size: 0.9rem;
     opacity: 0.8;
 
     &--selected {
-      background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+      background: color-mix(in srgb, var(--color-accent) 16%, transparent);
       font-weight: 600;
       opacity: 1;
     }
@@ -445,7 +442,6 @@
   &__price {
     text-align: right;
     font-variant-numeric: tabular-nums;
-    font-family: monospace;
     color: var(--color-text);
   }
 }
@@ -458,17 +454,16 @@
   left: 0;
   right: 0;
   z-index: 5;
-  padding: 4px 3.2% 4px 4%;
+  padding: 5px 3.2% 5px 4%;
   background: var(--color-surface);
-  border-top: 1px solid var(--color-border);
-  border-radius: 0 0 8px 8px;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
   touch-action: pan-x;
 }
 
 .scroll-track {
   position: relative;
   height: 6px;
-  background: var(--color-border);
+  background: var(--color-fill);
   border-radius: 3px;
   cursor: pointer;
   touch-action: pan-x;
@@ -487,7 +482,7 @@
   background: var(--color-muted);
   border-radius: 3px;
   cursor: grab;
-  transition: background 0.15s;
+  transition: background-color var(--dur-fast);
   user-select: none;
   touch-action: pan-x;
 
@@ -513,6 +508,6 @@
   height: 200px;
   color: var(--color-muted);
   font-size: 0.9rem;
-  border: 1px dashed var(--color-border);
-  border-radius: 8px;
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
 }
