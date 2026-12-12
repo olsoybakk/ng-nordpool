@@ -250,14 +250,14 @@ src/app/components/
                   and VAT factor in sequence, matching the chart's price transform.
   country-toggles/ Row of 7 flag buttons (one per country in COUNTRIES order) plus a
                   SYS chip, adding/removing whole countries. Its own full-width row under the chart
-                  header, separated by a border-top, so 12 buttons don't compete with the
-                  display toggles for the header row; flex-wrap gives 2–3 rows at 375px.
+                  header, separated by a hairline (inset box-shadow), so 12 buttons don't
+                  compete with the display toggles for the header row; flex-wrap gives 2–3 rows at 375px.
                   Flags are inline SVG in a shared 24×16 viewBox via a template @switch —
                   emoji flags render as bare letter pairs ("NO", "DK") on Windows, and a
                   template @switch avoids innerHTML and the sanitizer entirely.
-                  Inactive = opacity .45 + grayscale(1); active = full colour + accent
-                  border. The flag IS the content, so it is desaturated rather than
-                  recoloured the way the text toggles are.
+                  Pill chips on --color-fill. Inactive = opacity .45 + grayscale(1);
+                  active = full colour + accent-tinted background. The flag IS the content,
+                  so it is desaturated rather than recoloured the way the text toggles are.
                   The last enabled country's button is [disabled], mirroring the reducer
                   guard so the constraint is visible rather than a silent no-op.
                   A "Bare Norge" / "Norway only" reset appears whenever more than Norway
@@ -334,7 +334,7 @@ src/app/components/
                     `chart-math.spec.ts`), extracted out of the component for the
                     same reason.
                   Scrollbar: shown when zoomed; position:absolute at the bottom of
-                    .chart-outer with a surface background and border-top separator,
+                    .chart-outer with a surface background (no separator line),
                     so it never adds height to the card. A chart-outer--zoomed modifier
                     adds matching padding-bottom (20px desktop / 32px mobile) so axis
                     labels are not hidden behind it. touch-action:pan-x on the bar,
@@ -438,8 +438,8 @@ src/app/pages/
                     the active locale (nb-NO / en-GB); reacts to date, range, and
                     language changes. Returns '' for empty/invalid dates.
                   Theme toggle and hamburger menu button are `position:fixed` at
-                  top-right (`top:1rem; right:1.5rem; z-index:200`) so they stay
-                  pinned regardless of scroll or sticky-header state. The hamburger
+                  top-right (1rem / 1.5rem plus safe-area insets, `z-index:200`) as 36px
+                  round glass buttons, so they stay pinned regardless of scroll or sticky-header state. The hamburger
                   menu dropdown contains: build timestamp (`YYYY.MM.DD HH:mm`,
                   client timezone, from `BUILD_DATE` in build-info.ts), language
                   toggle, and a "Clear saved data" button that wipes localStorage
