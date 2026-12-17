@@ -544,6 +544,11 @@ Build step: `npm run build -- --base-href=/ng-nordpool/` (uses `npm run build` s
 Post-build: copies `index.html` → `404.html` for client-side routing on Pages.
 Deploys via `actions/upload-pages-artifact` + `actions/deploy-pages`.
 
+**Stale assets after deploy.** Pages serves `index.html` with `Cache-Control: max-age=600` and every upload replaces the whole site, so for ~10 minutes after a deploy a cached `index.html` requests hashed bundles that no longer exist (404 → blank page). Two fixes:
+
+- `deploy.yml` carries the previous build's `*.js` / `*.css` forward: `actions/cache/restore` brings back the last build's bundles, they are copied in with `cp -n` (never overwriting the new build), and this build's own bundles — snapshotted *before* the merge — are saved under `pages-assets-<run_id>`. The site therefore holds at most two generations.
+- Runtime self-heal: an inline script in `src/index.html` catches a failed same-origin `<script>` / stylesheet / modulepreload (capture-phase `error` listener) and reloads once with a cache-busting `?v=<timestamp>`, which misses both browser and CDN cache. `withNavigationErrorHandler` in `app.config.ts` does the same for the lazy dashboard chunk's failed `import()` via `reloadForStaleAssets()` in `src/app/utils/stale-assets.ts`. Both share the `sessionStorage` key `reloadedForStaleAssets`, so a genuinely broken deploy reloads once and stops; the inline script clears the key 10 s after `load` and strips `?v=` from the URL.
+
 Repo must be **public** for GitHub Pages on a free plan.
 
 ## Key decisions
