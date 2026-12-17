@@ -298,8 +298,14 @@ src/app/components/
                     floor. SHORT_VIEWPORT_H mirrors the (max-height: 500px) queries in
                     dashboard.component.scss.
                   VAT: prices multiplied by 1.25 when includeVat is true (NO4 exempt).
-                  Norgespris: dashed reference line at 50 øre/kWh (incl. VAT) when
-                    showNorgespris is true. Also injected into the tooltip as a
+                  Norgespris: dashed reference line when showNorgespris is true. The
+                    rate is per delivery date — NORGESPRIS_SCHEDULE / norgesprisOre() in
+                    utils/pricing.ts: 40 øre/kWh excl. VAT through 2026, 45 from
+                    2027-01-01 (× VAT_FACTOR when includeVat). Drawn as a step <polyline>
+                    (norgesprisBar / norgesprisLine: { points, labelY }) so a range
+                    spanning New Year steps at midnight; the label sits on the last
+                    visible segment. The toggle's title shows the rate for the selected
+                    date via a {ore} placeholder. Also injected into the tooltip as a
                     TooltipEntry (isNorgespris: true) sorted by price value alongside
                     the other areas (not always at the bottom).
                   Strømstøtte: when showStromstotte is true, all displayed prices are
@@ -568,7 +574,7 @@ Repo must be **public** for GitHub Pages on a free plan.
 - Touch tooltip uses a three-state anchor signal (`'above'` / `'below'` / `'center'`) instead of a boolean. On touch the tooltip appears above the fingertip; it flips to below when the touch is within ~264px of the top of the chart.
 - `selectCurrentPriceInRange` is used by the stats-bar instead of `selectCurrentPrice` so the "Now" card appears whenever the now-line is visible (today within the active range), not only when `selectedDate === today`.
 - `selectRangeStats` is used by the stats-bar for Min/Avg/Max so the values reflect all days in the active date range, not just the selected date.
-- Norgespris is injected into the hovered slot's tooltip entries (`tooltipEntriesForSlot`, feeding the `pricesBySlot` computed) as a `TooltipEntry` (`isNorgespris: true`) and sorted by price value alongside the other areas, rather than always appended at the bottom. `TooltipEntry.area` is `string` (not `PriceArea`) to accommodate the `'norgespris'` key.
+- Norgespris is injected into the hovered slot's tooltip entries (`tooltipEntriesForSlot`, feeding the `pricesBySlot` computed) as a `TooltipEntry` (`isNorgespris: true`), at the rate for that slot's delivery date, and sorted by price value alongside the other areas, rather than always appended at the bottom. `TooltipEntry.area` is `string` (not `PriceArea`) to accommodate the `'norgespris'` key.
 - Strømstøtte applies as a pre-VAT transform inside `displayOre()` rather than a separate pass, so every code path (bars, line points, y-scale min/max, tooltip) automatically uses effective prices with a single flag. The threshold line uses `--color-norgespris` (same red) since both lines are reference overlays of the same visual weight — no separate CSS variable needed.
 - Multi-day prices are merged via `selectMergedAreaPrices` (selector concatenates `allAreaPricesByDate` entries for the active range). The store keyed by date avoids re-fetching already-loaded days.
 - `loadAllAreaPrices$` treats both HTTP errors and null API responses (HTTP 200 with null body) the same way: dispatch `loadAllAreaPricesSuccess` with empty results + `setNotification`. The Nordpool API returns null for dates outside its ~10-day history window, not a 500.

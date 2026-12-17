@@ -25,12 +25,7 @@ import {
   selectDateRangeDays,
 } from '../../store';
 import { LanguageService } from '../../core/services/language.service';
-import {
-  displayOre,
-  NORGESPRIS_ORE_INCL_VAT,
-  STROMSTOTTE_THRESHOLD,
-  VAT_FACTOR,
-} from '../../utils/pricing';
+import { displayOre, norgesprisOre, STROMSTOTTE_THRESHOLD, VAT_FACTOR } from '../../utils/pricing';
 import { buildYTicks, clampZoomRange } from './chart-math';
 
 export type ChartMode = 'bar' | 'line';
@@ -313,7 +308,7 @@ export class PriceChartComponent {
       v.selectedArea,
       v.includeVat,
       v.showStromstotte,
-      v.norgesprisDisplayOre,
+      v.showNorgespris,
     );
   });
 
@@ -323,7 +318,7 @@ export class PriceChartComponent {
     selectedArea: PriceArea,
     includeVat: boolean,
     showStromstotte: boolean,
-    norgesprisDisplayOre: number | null,
+    showNorgespris: boolean,
   ): TooltipEntry[] {
     const entries: TooltipEntry[] = areaEntries
       .filter(({ hourlyPrices }) => hourlyPrices[slot] != null)
@@ -336,7 +331,11 @@ export class PriceChartComponent {
       }))
       .sort((a, b) => b.ore - a.ore);
 
-    if (norgesprisDisplayOre !== null) {
+    // Norgespris depends on the slot's delivery date (the rate changes at New Year).
+    const slotStart = areaEntries.find((e) => e.hourlyPrices[slot] != null)?.hourlyPrices[slot]
+      .time_start;
+    if (showNorgespris && slotStart) {
+      const norgesprisDisplayOre = norgesprisOre(slotStart, includeVat);
       const nEntry: TooltipEntry = {
         area: 'norgespris',
         label: 'Norgespris',
@@ -661,11 +660,6 @@ export class PriceChartComponent {
     const barW = gap * 0.8;
 
     // Reference line values in the display unit (computed early so scale can include them)
-    const norgesprisDisplayOre = showNorgespris
-      ? includeVat
-        ? NORGESPRIS_ORE_INCL_VAT
-        : NORGESPRIS_ORE_INCL_VAT / VAT_FACTOR
-      : null;
     const stromstotteThresholdOre = showStromstotte
       ? includeVat
         ? STROMSTOTTE_THRESHOLD_INCL_VAT
@@ -881,10 +875,28 @@ export class PriceChartComponent {
     const clampY = (y: number) => Math.max(this.offsetY, Math.min(bottomY, y));
     const toYSingle = (v: number) =>
       this.offsetY + chartH - ((v - singleMin) / singleRange) * chartH;
-    const norgesprisBarY =
-      norgesprisDisplayOre !== null ? clampY(toYSingle(norgesprisDisplayOre)) : null;
-    const norgesprisLineY =
-      norgesprisDisplayOre !== null ? clampY(toYMulti(norgesprisDisplayOre)) : null;
+    // Norgespris is a step line: the rate is per delivery date, so a range spanning New Year
+    // steps at midnight. Only the points where the rate changes (plus both ends) are emitted.
+    const norgesprisStep = (toY: (v: number) => number) => {
+      if (!showNorgespris) return null;
+      const pts: string[] = [];
+      let prev: number | null = null;
+      let lastY = 0;
+      barPrices.forEach((p, i) => {
+        const ore = norgesprisOre(p.time_start, includeVat);
+        if (ore === prev) return;
+        const x = this.offsetX + i * gap;
+        const y = clampY(toY(ore));
+        if (prev !== null) pts.push(`${x},${lastY}`);
+        pts.push(`${x},${y}`);
+        prev = ore;
+        lastY = y;
+      });
+      pts.push(`${this.offsetX + slotCount * gap},${lastY}`);
+      return { points: pts.join(' '), labelY: lastY };
+    };
+    const norgesprisBar = norgesprisStep(toYSingle);
+    const norgesprisLine = norgesprisStep(toYMulti);
     const stromstotteBarY =
       stromstotteThresholdOre !== null ? clampY(toYSingle(stromstotteThresholdOre)) : null;
     const stromstotteLineY =
@@ -902,15 +914,15 @@ export class PriceChartComponent {
       selectedArea,
       includeVat,
       showStromstotte,
-      norgesprisDisplayOre,
+      showNorgespris,
       slotTimes,
       nowLineX,
       slotCount,
       totalSlotCount,
       hourStep,
       showDayLabels,
-      norgesprisBarY,
-      norgesprisLineY,
+      norgesprisBar,
+      norgesprisLine,
       stromstotteBarY,
       stromstotteLineY,
     };

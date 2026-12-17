@@ -137,17 +137,11 @@
           }
 
           <!-- Norgespris reference line (bar mode) -->
-          @if (vm.norgesprisBarY !== null) {
-            <line
-              [attr.x1]="offsetX"
-              [attr.y1]="vm.norgesprisBarY"
-              [attr.x2]="offsetX + chartW"
-              [attr.y2]="vm.norgesprisBarY"
-              class="norgespris-line"
-            />
+          @if (vm.norgesprisBar; as np) {
+            <polyline [attr.points]="np.points" class="norgespris-line" fill="none" />
             <text
               [attr.x]="offsetX + chartW - 2"
-              [attr.y]="vm.norgesprisBarY - 4"
+              [attr.y]="np.labelY - 4"
               class="norgespris-label"
               text-anchor="end"
               [attr.font-size]="dims().labelSize"
@@ -242,17 +236,11 @@
           }
 
           <!-- Norgespris reference line (line mode) -->
-          @if (vm.norgesprisLineY !== null) {
-            <line
-              [attr.x1]="offsetX"
-              [attr.y1]="vm.norgesprisLineY"
-              [attr.x2]="offsetX + chartW"
-              [attr.y2]="vm.norgesprisLineY"
-              class="norgespris-line"
-            />
+          @if (vm.norgesprisLine; as np) {
+            <polyline [attr.points]="np.points" class="norgespris-line" fill="none" />
             <text
               [attr.x]="offsetX + chartW - 2"
-              [attr.y]="vm.norgesprisLineY - 4"
+              [attr.y]="np.labelY - 4"
               class="norgespris-label"
               text-anchor="end"
               [attr.font-size]="dims().labelSize"
