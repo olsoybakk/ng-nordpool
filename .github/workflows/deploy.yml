@@ -35,6 +35,33 @@ jobs:
       # GitHub Pages needs a 404.html to handle client-side routing
       - run: cp dist/ng-nordpool/browser/index.html dist/ng-nordpool/browser/404.html
 
+      # Pages serves index.html with max-age=600, so for up to 10 minutes after a deploy
+      # browsers still request the previous build's hashed bundles. Each upload replaces
+      # the whole site, so carry the previous generation of *.js / *.css forward.
+      - uses: actions/cache/restore@v6
+        with:
+          path: previous-assets
+          key: pages-assets-${{ github.run_id }}
+          restore-keys: pages-assets-
+
+      - name: Merge previous build's assets
+        working-directory: dist/ng-nordpool/browser
+        run: |
+          shopt -s nullglob
+          # Snapshot THIS build's own bundles before merging, so the cache never holds
+          # more than one generation and the site never more than two.
+          mkdir -p "$GITHUB_WORKSPACE/next-assets"
+          cp *.js *.css "$GITHUB_WORKSPACE/next-assets/"
+          # -n: never overwrite a file from the new build.
+          for f in "$GITHUB_WORKSPACE"/previous-assets/*.js "$GITHUB_WORKSPACE"/previous-assets/*.css; do
+            cp -n "$f" .
+          done
+
+      - uses: actions/cache/save@v6
+        with:
+          path: next-assets
+          key: pages-assets-${{ github.run_id }}
+
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist/ng-nordpool/browser

@@ -15,6 +15,49 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <script>
+      // Recovers from a stale cached index.html whose hashed bundles a newer deploy removed:
+      // reload once with a cache-busting ?v=. Shares its sessionStorage key with
+      // src/app/utils/stale-assets.ts, which covers lazy-chunk import() failures.
+      (function () {
+        var KEY = 'reloadedForStaleAssets';
+        var here = new URL(location.href);
+        if (here.searchParams.has('v')) {
+          here.searchParams.delete('v');
+          history.replaceState(history.state, '', here.toString());
+        }
+        window.addEventListener(
+          'error',
+          function (e) {
+            var el = e.target;
+            if (!el || !el.tagName) return;
+            var isBundle =
+              el.tagName === 'SCRIPT' ||
+              (el.tagName === 'LINK' && /stylesheet|modulepreload/.test(el.rel));
+            var src = el.src || el.href || '';
+            if (!isBundle || src.indexOf(location.origin) !== 0) return;
+            try {
+              if (sessionStorage.getItem(KEY)) return;
+              sessionStorage.setItem(KEY, '1');
+            } catch (_) {
+              return;
+            }
+            var url = new URL(location.href);
+            url.searchParams.set('v', String(Date.now()));
+            location.replace(url.toString());
+          },
+          true,
+        );
+        // Clear the guard once the page has settled, so a later deploy can recover again.
+        window.addEventListener('load', function () {
+          setTimeout(function () {
+            try {
+              sessionStorage.removeItem(KEY);
+            } catch (_) {}
+          }, 10000);
+        });
+      })();
+    </script>
   </head>
   <body>
     <app-root></app-root>
