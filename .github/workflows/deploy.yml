@@ -38,9 +38,11 @@ jobs:
       # Pages serves index.html with max-age=600, so for up to 10 minutes after a deploy
       # browsers still request the previous build's hashed bundles. Each upload replaces
       # the whole site, so carry the previous generation of *.js / *.css forward.
+      # restore and save must use the SAME path: actions/cache folds the path into the cache
+      # version, so a different path never matches, even with an identical key prefix.
       - uses: actions/cache/restore@v6
         with:
-          path: previous-assets
+          path: pages-assets
           key: pages-assets-${{ github.run_id }}
           restore-keys: pages-assets-
 
@@ -48,18 +50,27 @@ jobs:
         working-directory: dist/ng-nordpool/browser
         run: |
           shopt -s nullglob
+          cache="$GITHUB_WORKSPACE/pages-assets"
+          mkdir -p "$cache"
           # Snapshot THIS build's own bundles before merging, so the cache never holds
           # more than one generation and the site never more than two.
-          mkdir -p "$GITHUB_WORKSPACE/next-assets"
-          cp *.js *.css "$GITHUB_WORKSPACE/next-assets/"
-          # -n: never overwrite a file from the new build.
-          for f in "$GITHUB_WORKSPACE"/previous-assets/*.js "$GITHUB_WORKSPACE"/previous-assets/*.css; do
-            cp -n "$f" .
+          mkdir "$RUNNER_TEMP/new-assets"
+          cp *.js *.css "$RUNNER_TEMP/new-assets/"
+          # Never overwrite a file from the new build. (An explicit test, not `cp -n`: newer
+          # coreutils make `cp -n` exit 1 on a skipped file, which fails the step under bash -e.)
+          carried=0
+          for f in "$cache"/*.js "$cache"/*.css; do
+            if [ ! -e "$(basename "$f")" ]; then
+              cp "$f" .
+              carried=$((carried + 1))
+            fi
           done
+          echo "Carried forward $carried file(s) from the previous build"
+          rm -rf "$cache" && mv "$RUNNER_TEMP/new-assets" "$cache"
 
       - uses: actions/cache/save@v6
         with:
-          path: next-assets
+          path: pages-assets
           key: pages-assets-${{ github.run_id }}
 
       - uses: actions/upload-pages-artifact@v5
