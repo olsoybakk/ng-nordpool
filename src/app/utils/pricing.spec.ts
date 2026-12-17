@@ -2,6 +2,7 @@ import {
   applyStromstotte,
   displayOre,
   isNorwegianArea,
+  norgesprisOre,
   STROMSTOTTE_THRESHOLD,
   VAT_FACTOR,
 } from './pricing';
@@ -79,5 +80,24 @@ describe('displayOre', () => {
     expect(displayOre('SYS', 200, true, false)).toBe(200);
     expect(displayOre('SYS', 200, false, true)).toBe(200);
     expect(displayOre('SYS', 200, true, true)).toBe(200);
+  });
+});
+
+describe('norgesprisOre', () => {
+  it('is 40 øre excl. VAT through 2026', () => {
+    expect(norgesprisOre('2026-01-01', false)).toBe(40);
+    expect(norgesprisOre('2026-12-31', false)).toBe(40);
+    expect(norgesprisOre('2026-12-31', true)).toBe(50);
+  });
+
+  it('is 45 øre excl. VAT from 2027', () => {
+    expect(norgesprisOre('2027-01-01', false)).toBe(45);
+    expect(norgesprisOre('2027-12-31', false)).toBe(45);
+    expect(norgesprisOre('2027-01-01', true)).toBeCloseTo(56.25);
+  });
+
+  it('accepts a local timestamp and uses its date part', () => {
+    expect(norgesprisOre('2026-12-31T23:45:00', false)).toBe(40);
+    expect(norgesprisOre('2027-01-01T00:00:00', false)).toBe(45);
   });
 });

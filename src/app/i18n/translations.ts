@@ -76,7 +76,7 @@ export const translations: Record<Lang, Translations> = {
     vatMixedTitle:
       'VAT is unavailable while other areas are shown alongside Norway — it applies to Norwegian areas only, so the comparison would be uneven',
     norgesprisAriaLabel: 'Toggle Norgespris reference line',
-    norgesprisTitle: 'Show Norgespris (50 øre/kWh incl. VAT)',
+    norgesprisTitle: 'Show Norgespris ({ore} øre/kWh excl. VAT)',
     norgesprisLabel: 'Norgespris',
     stromstotteAriaLabel: 'Toggle electricity support (strømstøtte)',
     stromstotteTitle:
@@ -140,7 +140,7 @@ export const translations: Record<Lang, Translations> = {
     vatMixedTitle:
       'MVA er utilgjengelig når andre områder vises sammen med Norge — den gjelder bare norske områder, så sammenligningen ville blitt skjev',
     norgesprisAriaLabel: 'Slå av/på Norgespris-linje',
-    norgesprisTitle: 'Vis Norgespris (50 øre/kWt inkl. moms)',
+    norgesprisTitle: 'Vis Norgespris ({ore} øre/kWt eks. moms)',
     norgesprisLabel: 'Norgespris',
     stromstotteAriaLabel: 'Slå av/på strømstøtte',
     stromstotteTitle:

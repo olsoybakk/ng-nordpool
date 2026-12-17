@@ -28,6 +28,8 @@ import { detectLocation, requestPriceData } from '../../store';
 import { LanguageService } from '../../core/services/language.service';
 import { CountryCode } from '../../models/price.model';
 import { BUILD_DATE } from '../../../environments/build-info';
+import { norgesprisOre } from '../../utils/pricing';
+import { localISODate } from '../../utils/date';
 
 @Component({
   selector: 'app-dashboard',
@@ -78,6 +80,16 @@ export class DashboardComponent implements OnInit {
     start.setDate(start.getDate() - (days - 1));
     return new Intl.DateTimeFormat(locale, fmt).formatRange(start, end);
   });
+
+  /** The toggle's title shows the Norgespris rate in force on the selected date. */
+  readonly norgesprisTitle = computed(() =>
+    this.ls
+      .t()
+      .norgesprisTitle.replace(
+        '{ore}',
+        String(norgesprisOre(this.selectedDate() || localISODate(new Date()), false)),
+      ),
+  );
 
   private readonly enabledCountries = toSignal(this.store.select(selectEnabledCountries), {
     initialValue: [] as CountryCode[],

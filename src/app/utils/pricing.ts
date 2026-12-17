@@ -2,7 +2,24 @@ import { AREA_COUNTRY, PriceArea } from '../models/price.model';
 
 export const VAT_FACTOR = 1.25;
 export const STROMSTOTTE_THRESHOLD = 77; // øre/kWh excl. VAT
-export const NORGESPRIS_ORE_INCL_VAT = 50;
+
+/**
+ * Norgespris fixed price in øre/kWh excl. VAT, newest first. Each rate applies from its
+ * `from` delivery date (YYYY-MM-DD, compared as strings) until the next entry takes over.
+ */
+export const NORGESPRIS_SCHEDULE: readonly { from: string; oreExVat: number }[] = [
+  { from: '2027-01-01', oreExVat: 45 },
+  { from: '0000-01-01', oreExVat: 40 },
+];
+
+/** Norgespris for a delivery date (YYYY-MM-DD, or any string starting with one). */
+export function norgesprisOre(isoDate: string, includeVat: boolean): number {
+  const day = isoDate.slice(0, 10);
+  const entry =
+    NORGESPRIS_SCHEDULE.find((e) => e.from <= day) ??
+    NORGESPRIS_SCHEDULE[NORGESPRIS_SCHEDULE.length - 1];
+  return includeVat ? entry.oreExVat * VAT_FACTOR : entry.oreExVat;
+}
 
 /** Norwegian areas exempt from the 25% VAT. */
 export const NO_VAT_EXEMPT_AREAS = new Set<PriceArea>(['NO4']);
