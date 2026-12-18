@@ -140,7 +140,17 @@ export class DashboardComponent implements OnInit {
 
   constructor() {
     effect(() => {
-      document.documentElement.setAttribute('data-theme', this.theme());
+      const root = document.documentElement;
+      root.setAttribute('data-theme', this.theme());
+      // The theme-color tags in index.html are keyed on the OS scheme, so without this the
+      // browser's top bar keeps the OS colour after an in-app toggle. Reading --color-bg keeps
+      // the token the single source of truth.
+      const bg = getComputedStyle(root).getPropertyValue('--color-bg').trim();
+      if (bg) {
+        document
+          .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+          .forEach((m) => (m.content = bg));
+      }
     });
     effect(() => {
       localStorage.setItem('chartMode', this.chartMode());
