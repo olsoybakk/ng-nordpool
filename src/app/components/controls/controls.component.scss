@@ -178,11 +178,17 @@
       font-weight: 600;
     }
 
-    &:hover,
     &:focus {
       opacity: 1;
       outline: none;
       background: var(--color-fill);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        opacity: 1;
+        background: var(--color-fill);
+      }
     }
   }
 }
@@ -223,8 +229,10 @@
   line-height: 1;
   cursor: pointer;
 
-  &:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--color-surface) 92%, var(--color-text));
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--color-surface) 92%, var(--color-text));
+    }
   }
 
   &:disabled {
