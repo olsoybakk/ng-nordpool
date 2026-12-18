@@ -9,6 +9,15 @@ export function savedTheme(): Theme | null {
   return v === 'dark' || v === 'light' ? v : null;
 }
 
+/** Forgets the in-app choice, so the OS scheme applies again (also on the next load). */
+export function clearSavedTheme(): void {
+  try {
+    localStorage.removeItem(THEME_KEY);
+  } catch {
+    // Best-effort, like safeLocalStorageSet.
+  }
+}
+
 /** iPhone / iPad. iPadOS reports a Mac user agent, so a touch-capable "Mac" counts too. */
 export function isIOS(nav: Navigator = navigator): boolean {
   return (

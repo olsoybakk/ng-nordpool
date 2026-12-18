@@ -33,7 +33,13 @@ import { BUILD_DATE } from '../../../environments/build-info';
 import { norgesprisOre } from '../../utils/pricing';
 import { localISODate } from '../../utils/date';
 import { safeLocalStorageSet } from '../../utils/local-storage';
-import { THEME_KEY, Theme, needsReloadForThemeChange, savedTheme } from '../../utils/theme';
+import {
+  THEME_KEY,
+  Theme,
+  clearSavedTheme,
+  needsReloadForThemeChange,
+  savedTheme,
+} from '../../utils/theme';
 
 @Component({
   selector: 'app-dashboard',
@@ -136,7 +142,8 @@ export class DashboardComponent implements OnInit {
   );
   showNorgespris = signal(localStorage.getItem('showNorgespris') === 'true');
   showStromstotte = signal(localStorage.getItem('showStromstotte') === 'true');
-  // An explicit choice from the toggle wins over the OS scheme. index.html applies the same
+  // The last choice from the toggle wins over the OS scheme, until the OS scheme next changes
+  // (onSystemChange clears it). index.html applies the same
   // saved choice before first paint, so an iOS Safari tab samples the right status-bar colour.
   theme = signal<Theme>(
     savedTheme() ?? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
@@ -180,10 +187,10 @@ export class DashboardComponent implements OnInit {
     });
 
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    // A saved in-app choice wins over the OS. Otherwise follow it — on iOS by reloading, for the
-    // same status-bar reason as toggleTheme(); the page then picks the new OS scheme on load.
+    // A system dark/light change always wins: it drops the saved in-app choice and follows the
+    // OS — on iOS by reloading, for the same status-bar reason as toggleTheme().
     const onSystemChange = (e: MediaQueryListEvent) => {
-      if (savedTheme()) return;
+      clearSavedTheme();
       if (needsReloadForThemeChange()) {
         location.reload();
         return;
