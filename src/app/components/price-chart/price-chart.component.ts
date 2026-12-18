@@ -660,19 +660,31 @@ export class PriceChartComponent {
     const gap = this.chartW / slotCount;
     const barW = gap * 0.8;
 
-    // Reference line values in the display unit (computed early so scale can include them)
+    // Reference line values in the display unit. Both y-scales include them, otherwise a line
+    // outside the data range would be clamped to the chart edge and read as the wrong price
+    // (e.g. Norgespris at 40 øre drawn on a 100 øre bottom edge). Taken from the full dataset
+    // so the axis stays fixed while zooming.
     const stromstotteThresholdOre = showStromstotte
       ? includeVat
         ? STROMSTOTTE_THRESHOLD_INCL_VAT
         : STROMSTOTTE_THRESHOLD
       : null;
+    const referenceValues: number[] = [];
+    if (stromstotteThresholdOre !== null) referenceValues.push(stromstotteThresholdOre);
+    if (showNorgespris) {
+      for (const day of new Set(allBarPrices.map((p) => p.time_start.slice(0, 10)))) {
+        referenceValues.push(norgesprisOre(day, includeVat));
+      }
+    }
 
     // Bar chart: single area — scale from full dataset so y-axis stays fixed while zooming
     const allSingleValues = allBarPrices.map((p) =>
       displayOre(selectedArea, p.ore_per_kWh, includeVat, showStromstotte),
     );
-    const singleMin = snapFloor25(Math.min(...allSingleValues) - 5);
-    const singleMax = snapCeil25(Math.max(...allSingleValues) + 5);
+    const dataMin = Math.min(...allSingleValues);
+    const dataMax = Math.max(...allSingleValues);
+    const singleMin = snapFloor25(Math.min(dataMin, ...referenceValues) - 5);
+    const singleMax = snapCeil25(Math.max(dataMax, ...referenceValues) + 5);
     const singleRange = singleMax - singleMin || 1;
 
     const visibleHours = slotCount / 4;
@@ -706,10 +718,12 @@ export class PriceChartComponent {
       const ore = allSingleValues[zStart + i];
       const normalised = (ore - singleMin) / singleRange;
       const barH = Math.max(2, normalised * chartH);
-      const third = singleRange / 3;
+      // Colour tertiles come from the prices alone, so showing a reference line (which can
+      // widen the scale) never recolours the bars.
+      const third = (dataMax - dataMin) / 3;
       let priceLevel: 'low' | 'mid' | 'high';
-      if (ore <= singleMin + third) priceLevel = 'low';
-      else if (ore <= singleMin + 2 * third) priceLevel = 'mid';
+      if (ore <= dataMin + third) priceLevel = 'low';
+      else if (ore <= dataMin + 2 * third) priceLevel = 'mid';
       else priceLevel = 'high';
 
       const d = new Date(p.time_start);
@@ -763,8 +777,8 @@ export class PriceChartComponent {
 
     // Line chart: scale from full dataset so y-axis stays fixed while zooming. Only the
     // visible areas count — a hidden country must not stretch the axis.
-    let rawMultiMin = Infinity,
-      rawMultiMax = -Infinity;
+    let rawMultiMin = Math.min(Infinity, ...referenceValues),
+      rawMultiMax = Math.max(-Infinity, ...referenceValues);
     for (const area of visibleAreas) {
       for (const p of allAreaPrices[area] ?? []) {
         const v = displayOre(area, p.ore_per_kWh, includeVat, showStromstotte);
