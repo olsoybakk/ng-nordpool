@@ -16,6 +16,9 @@ export interface Translations {
   stromstotteAriaLabel: string;
   stromstotteTitle: string;
   stromstotteLabel: string;
+  selectedAreaOnlyBtn: string;
+  selectedAreaOnlyAriaLabel: string;
+  selectedAreaOnlyTitle: string;
   chartTypeLabel: string;
   lineBtn: string;
   lineAriaLabel: string;
@@ -82,6 +85,10 @@ export const translations: Record<Lang, Translations> = {
     stromstotteTitle:
       'Show effective prices after strømstøtte — Norwegian areas only (90% above 77 øre/kWh excl. VAT)',
     stromstotteLabel: 'Strømstøtte',
+    selectedAreaOnlyBtn: 'Selected area only',
+    selectedAreaOnlyAriaLabel: 'Show only the selected area',
+    selectedAreaOnlyTitle:
+      'Draw only the selected area instead of every area in the enabled countries',
     chartTypeLabel: 'Chart type',
     lineBtn: 'Line',
     lineAriaLabel: 'Line chart',
@@ -146,6 +153,9 @@ export const translations: Record<Lang, Translations> = {
     stromstotteTitle:
       'Vis effektiv pris etter strømstøtte — bare norske områder (90% av beløp over 77 øre/kWt ekskl. moms)',
     stromstotteLabel: 'Strømstøtte',
+    selectedAreaOnlyBtn: 'Kun valgt område',
+    selectedAreaOnlyAriaLabel: 'Vis bare valgt område',
+    selectedAreaOnlyTitle: 'Vis bare valgt område i stedet for alle områdene i de valgte landene',
     chartTypeLabel: 'Diagramtype',
     lineBtn: 'Linje',
     lineAriaLabel: 'Linjediagram',

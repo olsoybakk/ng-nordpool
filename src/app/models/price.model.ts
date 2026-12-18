@@ -23,6 +23,8 @@ export interface PricesState {
   enabledCountries: CountryCode[];
   selectedDate: string;
   dateRangeDays: number;
+  /** Line mode draws only the selected area instead of every enabled area. */
+  selectedAreaOnly: boolean;
   allAreasLoadingCount: number;
   error: string | null;
   notification: string | null;

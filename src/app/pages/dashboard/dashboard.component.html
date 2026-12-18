@@ -165,6 +165,19 @@
             Strømstøtte
           </button>
 
+          <!-- Bar mode already shows only the selected area. -->
+          <button
+            class="toggle-btn"
+            [class.toggle-btn--active]="selectedAreaOnly()"
+            [disabled]="chartMode() === 'bar'"
+            (click)="toggleSelectedAreaOnly()"
+            [attr.aria-pressed]="selectedAreaOnly()"
+            [attr.aria-label]="ls.t().selectedAreaOnlyAriaLabel"
+            [attr.title]="ls.t().selectedAreaOnlyTitle"
+          >
+            {{ ls.t().selectedAreaOnlyBtn }}
+          </button>
+
           <div
             class="chart-toggle"
             [class.chart-toggle--bar]="chartMode() === 'bar'"

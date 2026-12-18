@@ -110,10 +110,12 @@ src/app/store/prices/
                        detectLocation
                        selectArea / selectDate / setDateRangeDays
                        toggleCountry / setEnabledCountries
+                       toggleSelectedAreaOnly
                        setNotification / clearNotification
   prices.reducer.ts    initialState: {
                          allAreaPricesByDate{}, attemptsByDate{}, selectedArea,
                          enabledCountries, selectedDate:today, dateRangeDays:1,
+                         selectedAreaOnly (from localStorage, default false),
                          allAreasLoadingCount:0, error, notification:null
                        }
                        hydrateCountries() / hydrateArea() validate the localStorage values
@@ -154,12 +156,17 @@ src/app/store/prices/
                          would permanently suppress first-visit geolocation.
                        persistDateRangeDays$ → tap setDateRangeDays, writes to
                          localStorage (dispatch: false)
+                       persistSelectedAreaOnly$ → state-driven like persistSelectedArea$
+                         (skip(1) + distinctUntilChanged), key 'selectedAreaOnly'
   prices.selectors.ts  selectAllPrices, selectSelectedArea, selectEnabledCountries,
                        selectEnabledAreas, selectSelectedDate, selectDateRangeDays,
                        selectAllAreasLoading, selectError,
                        selectCurrentPrice, selectCurrentPriceInRange, selectDailyStats,
                        selectRangeStats, selectNotification, selectActiveDates,
-                       selectMergedAreaPrices
+                       selectMergedAreaPrices, selectSelectedAreaOnly, selectVisibleAreas
+                       selectVisibleAreas: [selectedArea] when selectedAreaOnly is on,
+                         otherwise selectEnabledAreas. This is what the line chart draws
+                         (lines, tooltip rows and y-scale all follow it).
                        selectAllPrices: derived — allAreaPricesByDate[selectedDate]
                          [selectedArea] ?? []. There is no separate single-area fetch.
                        selectEnabledAreas: areasForCountries(enabledCountries), in
@@ -276,7 +283,7 @@ src/app/components/
                     hour highlighted. Y scale = single-area snapped min/max (full day).
                   Line mode: step chart — two SVG points per hour (left + right
                     edge at same Y) producing a staircase with a plain <polyline>.
-                    One polyline per *visible* area (selectEnabledAreas is a stream of
+                    One polyline per *visible* area (selectVisibleAreas is a stream of
                     _vm$ and a buildViewModel parameter); selected area renders on top
                     (sorted last). The right-edge area labels run a collision pass —
                     with 16 lines they would otherwise overlap, so labels closer than
@@ -450,7 +457,12 @@ src/app/pages/
                   client timezone, from `BUILD_DATE` in build-info.ts), language
                   toggle, and a "Clear saved data" button that wipes localStorage
                   and reloads. Menu closes on outside click or Escape.
-                  Line/Bar, VAT, Norgespris, and Strømstøtte toggles in the header.
+                  Line/Bar, VAT, Norgespris, Strømstøtte and "Selected area only" toggles
+                  in the header. "Selected area only" dispatches toggleSelectedAreaOnly (store
+                  state, not a dashboard signal, so the chart's _vm$ gets the new area set
+                  without a stale frame) and is [disabled] in bar mode, which already shows
+                  one area. While it is on with a Norwegian selected area, norwayOnly is true
+                  (a single NO series), so VAT is allowed even with other countries enabled.
                   Norgespris / Strømstøtte are [disabled] when Norway is not among the
                     enabled countries (hasNorway signal) — they are Norwegian schemes, so
                     with NO off they would do nothing. Disabled, not hidden, to avoid a

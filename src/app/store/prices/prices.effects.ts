@@ -15,7 +15,12 @@ import { EMPTY, from, of, timer } from 'rxjs';
 import { NordpoolService } from '../../core/services/nordpool.service';
 import { LocationService } from '../../core/services/location.service';
 import { LanguageService } from '../../core/services/language.service';
-import { selectPricesState, selectSelectedArea, selectEnabledCountries } from './prices.selectors';
+import {
+  selectPricesState,
+  selectSelectedArea,
+  selectEnabledCountries,
+  selectSelectedAreaOnly,
+} from './prices.selectors';
 import * as PricesActions from './prices.actions';
 import { subtractDays } from '../../utils/date';
 import { safeLocalStorageSet } from '../../utils/local-storage';
@@ -54,6 +59,16 @@ export class PricesEffects {
         skip(1),
         distinctUntilChanged(),
         tap((codes) => safeLocalStorageSet('enabledCountries', JSON.stringify(codes))),
+      ),
+    { dispatch: false },
+  );
+
+  persistSelectedAreaOnly$ = createEffect(
+    () =>
+      this.store.select(selectSelectedAreaOnly).pipe(
+        skip(1),
+        distinctUntilChanged(),
+        tap((only) => safeLocalStorageSet('selectedAreaOnly', String(only))),
       ),
     { dispatch: false },
   );

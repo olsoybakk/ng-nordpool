@@ -18,7 +18,7 @@ import { AREA_COLORS, HourlyPrice, PRICE_AREAS, PriceArea } from '../../models/p
 import { localISODate } from '../../utils/date';
 import {
   selectCurrentPrice,
-  selectEnabledAreas,
+  selectVisibleAreas,
   selectMergedAreaPrices,
   selectSelectedArea,
   selectSelectedDate,
@@ -257,7 +257,8 @@ export class PriceChartComponent {
     this.store.select(selectDateRangeDays),
     // A store selector rather than a signal input: toObservable(input) emits after the
     // current CD cycle, which would render one frame with the previous area set.
-    this.store.select(selectEnabledAreas),
+    // Enabled countries' areas, or only the selected one when selectedAreaOnly is on.
+    this.store.select(selectVisibleAreas),
     toObservable(this.dims),
     toObservable(this.includeVat),
     toObservable(this.showNorgespris),
@@ -752,7 +753,7 @@ export class PriceChartComponent {
 
     const yTicks = buildYTicks(singleMin, singleMax, chartH, this.offsetY, labelSize);
 
-    // Line chart: areas of the enabled countries, visible slots
+    // Line chart: visible areas (enabled countries, or the selected area only), visible slots
     const areaEntries = visibleAreas
       .map((value) => ({
         area: value,
