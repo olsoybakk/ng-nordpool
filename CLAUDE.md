@@ -279,6 +279,11 @@ src/app/components/
                     on mobile instead of ~0.25px.
                     Scale is always derived from the complete unsliced dataset so the
                     y-axis stays fixed while zooming.
+                    Visible reference lines (Norgespris rates for the range, the
+                    strømstøtte threshold) are folded into both scales, so a line below
+                    the prices is drawn at its true value instead of being clamped to
+                    the bottom edge. Bar colour tertiles use the prices alone, so
+                    toggling a reference line never recolours bars.
                   Bar mode: colour-coded bars (low/mid/high by tertile); current
                     hour highlighted. Y scale = single-area snapped min/max (full day).
                   Line mode: step chart — two SVG points per hour (left + right
