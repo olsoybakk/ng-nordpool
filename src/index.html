@@ -10,6 +10,24 @@
     />
     <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <script>
+      // Applies a saved in-app theme choice (THEME_KEY in src/app/utils/theme.ts) before first
+      // paint. iOS Safari picks the status-bar colour once, on load, so it must be right here.
+      // Colours mirror --color-bg in styles.scss.
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t !== 'dark' && t !== 'light') return;
+          document.documentElement.setAttribute('data-theme', t);
+          var metas = document.querySelectorAll('meta[name="theme-color"]');
+          for (var i = 0; i < metas.length; i++) metas[i].remove();
+          var m = document.createElement('meta');
+          m.name = 'theme-color';
+          m.content = t === 'dark' ? '#000000' : '#f2f2f7';
+          document.head.appendChild(m);
+        } catch (e) {}
+      })();
+    </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
