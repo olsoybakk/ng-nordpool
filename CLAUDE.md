@@ -284,6 +284,12 @@ src/app/components/
                     the prices is drawn at its true value instead of being clamped to
                     the bottom edge. Bar colour tertiles use the prices alone, so
                     toggling a reference line never recolours bars.
+                    Norgespris and the strømstøtte threshold are only drawn (and only
+                    counted in the scale / tooltip) next to a Norwegian series: bar mode
+                    checks the selected area, line mode checks the visible areas. Gated
+                    inside buildViewModel, not in the dashboard, so it changes in the
+                    same tick as the area set. The vm carries showNorgesprisBar /
+                    showNorgesprisLine; pricesBySlot picks one by chartMode.
                   Bar mode: colour-coded bars (low/mid/high by tertile); current
                     hour highlighted. Y scale = single-area snapped min/max (full day).
                   Line mode: step chart — two SVG points per hour (left + right

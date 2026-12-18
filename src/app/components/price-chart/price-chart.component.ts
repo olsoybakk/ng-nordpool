@@ -14,7 +14,13 @@ import { DecimalPipe } from '@angular/common';
 import { Store } from '@ngrx/store';
 import { map } from 'rxjs/operators';
 import { BehaviorSubject, combineLatest } from 'rxjs';
-import { AREA_COLORS, HourlyPrice, PRICE_AREAS, PriceArea } from '../../models/price.model';
+import {
+  AREA_COLORS,
+  AREA_COUNTRY,
+  HourlyPrice,
+  PRICE_AREAS,
+  PriceArea,
+} from '../../models/price.model';
 import { localISODate } from '../../utils/date';
 import {
   selectCurrentPrice,
@@ -309,7 +315,7 @@ export class PriceChartComponent {
       v.selectedArea,
       v.includeVat,
       v.showStromstotte,
-      v.showNorgespris,
+      this.chartMode() === 'bar' ? v.showNorgesprisBar : v.showNorgesprisLine,
     );
   });
 
@@ -669,13 +675,25 @@ export class PriceChartComponent {
         ? STROMSTOTTE_THRESHOLD_INCL_VAT
         : STROMSTOTTE_THRESHOLD
       : null;
-    const referenceValues: number[] = [];
-    if (stromstotteThresholdOre !== null) referenceValues.push(stromstotteThresholdOre);
-    if (showNorgespris) {
-      for (const day of new Set(allBarPrices.map((p) => p.time_start.slice(0, 10)))) {
-        referenceValues.push(norgesprisOre(day, includeVat));
-      }
-    }
+    // Norgespris and strømstøtte are Norwegian schemes: their lines only make sense next to a
+    // Norwegian series. Bar mode shows the selected area; line mode the visible areas. Gated
+    // here rather than in the dashboard so it changes in the same tick as the area set.
+    const barIsNorwegian = AREA_COUNTRY[selectedArea] === 'NO';
+    const lineHasNorway = visibleAreas.some((a) => AREA_COUNTRY[a] === 'NO');
+    const norgesprisValues = showNorgespris
+      ? [...new Set(allBarPrices.map((p) => p.time_start.slice(0, 10)))].map((day) =>
+          norgesprisOre(day, includeVat),
+        )
+      : [];
+    const referenceValuesFor = (norwegian: boolean): number[] =>
+      norwegian
+        ? [
+            ...(stromstotteThresholdOre !== null ? [stromstotteThresholdOre] : []),
+            ...norgesprisValues,
+          ]
+        : [];
+    const barReferenceValues = referenceValuesFor(barIsNorwegian);
+    const lineReferenceValues = referenceValuesFor(lineHasNorway);
 
     // Bar chart: single area — scale from full dataset so y-axis stays fixed while zooming
     const allSingleValues = allBarPrices.map((p) =>
@@ -683,8 +701,8 @@ export class PriceChartComponent {
     );
     const dataMin = Math.min(...allSingleValues);
     const dataMax = Math.max(...allSingleValues);
-    const singleMin = snapFloor25(Math.min(dataMin, ...referenceValues) - 5);
-    const singleMax = snapCeil25(Math.max(dataMax, ...referenceValues) + 5);
+    const singleMin = snapFloor25(Math.min(dataMin, ...barReferenceValues) - 5);
+    const singleMax = snapCeil25(Math.max(dataMax, ...barReferenceValues) + 5);
     const singleRange = singleMax - singleMin || 1;
 
     const visibleHours = slotCount / 4;
@@ -777,8 +795,8 @@ export class PriceChartComponent {
 
     // Line chart: scale from full dataset so y-axis stays fixed while zooming. Only the
     // visible areas count — a hidden country must not stretch the axis.
-    let rawMultiMin = Math.min(Infinity, ...referenceValues),
-      rawMultiMax = Math.max(-Infinity, ...referenceValues);
+    let rawMultiMin = Math.min(Infinity, ...lineReferenceValues),
+      rawMultiMax = Math.max(-Infinity, ...lineReferenceValues);
     for (const area of visibleAreas) {
       for (const p of allAreaPrices[area] ?? []) {
         const v = displayOre(area, p.ore_per_kWh, includeVat, showStromstotte);
@@ -892,8 +910,8 @@ export class PriceChartComponent {
       this.offsetY + chartH - ((v - singleMin) / singleRange) * chartH;
     // Norgespris is a step line: the rate is per delivery date, so a range spanning New Year
     // steps at midnight. Only the points where the rate changes (plus both ends) are emitted.
-    const norgesprisStep = (toY: (v: number) => number) => {
-      if (!showNorgespris) return null;
+    const norgesprisStep = (toY: (v: number) => number, norwegian: boolean) => {
+      if (!showNorgespris || !norwegian) return null;
       const pts: string[] = [];
       let prev: number | null = null;
       let lastY = 0;
@@ -910,12 +928,16 @@ export class PriceChartComponent {
       pts.push(`${this.offsetX + slotCount * gap},${lastY}`);
       return { points: pts.join(' '), labelY: lastY };
     };
-    const norgesprisBar = norgesprisStep(toYSingle);
-    const norgesprisLine = norgesprisStep(toYMulti);
+    const norgesprisBar = norgesprisStep(toYSingle, barIsNorwegian);
+    const norgesprisLine = norgesprisStep(toYMulti, lineHasNorway);
     const stromstotteBarY =
-      stromstotteThresholdOre !== null ? clampY(toYSingle(stromstotteThresholdOre)) : null;
+      stromstotteThresholdOre !== null && barIsNorwegian
+        ? clampY(toYSingle(stromstotteThresholdOre))
+        : null;
     const stromstotteLineY =
-      stromstotteThresholdOre !== null ? clampY(toYMulti(stromstotteThresholdOre)) : null;
+      stromstotteThresholdOre !== null && lineHasNorway
+        ? clampY(toYMulti(stromstotteThresholdOre))
+        : null;
 
     return {
       bars,
@@ -929,7 +951,8 @@ export class PriceChartComponent {
       selectedArea,
       includeVat,
       showStromstotte,
-      showNorgespris,
+      showNorgesprisBar: showNorgespris && barIsNorwegian,
+      showNorgesprisLine: showNorgespris && lineHasNorway,
       slotTimes,
       nowLineX,
       slotCount,
