@@ -147,9 +147,9 @@ export class DashboardComponent implements OnInit {
       const root = document.documentElement;
       root.setAttribute('data-theme', this.theme());
       // The theme-color tags in index.html are keyed on the OS scheme, so without this the
-      // status bar keeps the OS colour after an in-app toggle. The tags are replaced rather
-      // than edited: an iOS home-screen app ignores a changed `content`, but picks up a newly
-      // inserted tag. Reading --color-bg keeps the token the single source of truth.
+      // browser's top bar keeps the OS colour after an in-app toggle (iOS ignores any change
+      // after load, so toggleTheme reloads there instead). Reading --color-bg keeps the token
+      // the single source of truth.
       const bg = getComputedStyle(root).getPropertyValue('--color-bg').trim();
       if (bg) {
         document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
@@ -180,8 +180,15 @@ export class DashboardComponent implements OnInit {
     });
 
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    // A saved in-app choice wins over the OS. Otherwise follow it — on iOS by reloading, for the
+    // same status-bar reason as toggleTheme(); the page then picks the new OS scheme on load.
     const onSystemChange = (e: MediaQueryListEvent) => {
-      if (!savedTheme()) this.theme.set(e.matches ? 'dark' : 'light');
+      if (savedTheme()) return;
+      if (needsReloadForThemeChange()) {
+        location.reload();
+        return;
+      }
+      this.theme.set(e.matches ? 'dark' : 'light');
     };
     mq.addEventListener('change', onSystemChange);
     inject(DestroyRef).onDestroy(() => mq.removeEventListener('change', onSystemChange));
@@ -202,7 +209,7 @@ export class DashboardComponent implements OnInit {
   toggleTheme(): void {
     const next = this.theme() === 'dark' ? 'light' : 'dark';
     safeLocalStorageSet(THEME_KEY, next);
-    // An iOS Safari tab only samples the status-bar colour on load; prices reload from cache.
+    // iOS only samples the status-bar colour on load; prices reload from cache.
     if (needsReloadForThemeChange()) {
       location.reload();
       return;

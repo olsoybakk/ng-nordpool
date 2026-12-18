@@ -18,11 +18,10 @@ export function isIOS(nav: Navigator = navigator): boolean {
 }
 
 /**
- * True only in an iOS browser tab. iOS Safari picks the colour behind the status bar once, when
- * the page loads, and ignores theme-color, background and color-scheme changes afterwards, so a
- * theme toggle there needs a reload. An iOS home-screen app (`navigator.standalone`) follows a
- * replaced theme-color tag without one, and no other platform needs it.
+ * True on iOS, in a Safari tab and in a home-screen app alike. iOS picks the colour behind the
+ * status bar once, when the page loads, and ignores theme-color, background and color-scheme
+ * changes afterwards, so a theme toggle there needs a reload. No other platform needs it.
  */
 export function needsReloadForThemeChange(nav: Navigator = navigator): boolean {
-  return isIOS(nav) && (nav as Navigator & { standalone?: boolean }).standalone !== true;
+  return isIOS(nav);
 }
