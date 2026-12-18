@@ -143,13 +143,16 @@ export class DashboardComponent implements OnInit {
       const root = document.documentElement;
       root.setAttribute('data-theme', this.theme());
       // The theme-color tags in index.html are keyed on the OS scheme, so without this the
-      // browser's top bar keeps the OS colour after an in-app toggle. Reading --color-bg keeps
-      // the token the single source of truth.
+      // status bar keeps the OS colour after an in-app toggle. The tags are replaced rather
+      // than edited: an iOS home-screen app ignores a changed `content`, but picks up a newly
+      // inserted tag. Reading --color-bg keeps the token the single source of truth.
       const bg = getComputedStyle(root).getPropertyValue('--color-bg').trim();
       if (bg) {
-        document
-          .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
-          .forEach((m) => (m.content = bg));
+        document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
+        const meta = document.createElement('meta');
+        meta.name = 'theme-color';
+        meta.content = bg;
+        document.head.appendChild(meta);
       }
     });
     effect(() => {
