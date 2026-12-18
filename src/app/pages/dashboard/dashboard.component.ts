@@ -180,8 +180,15 @@ export class DashboardComponent implements OnInit {
     });
 
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    // A saved in-app choice wins over the OS. Otherwise follow it — on iOS by reloading, for the
+    // same status-bar reason as toggleTheme(); the page then picks the new OS scheme on load.
     const onSystemChange = (e: MediaQueryListEvent) => {
-      if (!savedTheme()) this.theme.set(e.matches ? 'dark' : 'light');
+      if (savedTheme()) return;
+      if (needsReloadForThemeChange()) {
+        location.reload();
+        return;
+      }
+      this.theme.set(e.matches ? 'dark' : 'light');
     };
     mq.addEventListener('change', onSystemChange);
     inject(DestroyRef).onDestroy(() => mq.removeEventListener('change', onSystemChange));
