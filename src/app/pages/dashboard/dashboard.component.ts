@@ -32,6 +32,8 @@ import { AREA_COUNTRY, CountryCode, PriceArea } from '../../models/price.model';
 import { BUILD_DATE } from '../../../environments/build-info';
 import { norgesprisOre } from '../../utils/pricing';
 import { localISODate } from '../../utils/date';
+import { safeLocalStorageSet } from '../../utils/local-storage';
+import { THEME_KEY, Theme, needsReloadForThemeChange, savedTheme } from '../../utils/theme';
 
 @Component({
   selector: 'app-dashboard',
@@ -134,8 +136,10 @@ export class DashboardComponent implements OnInit {
   );
   showNorgespris = signal(localStorage.getItem('showNorgespris') === 'true');
   showStromstotte = signal(localStorage.getItem('showStromstotte') === 'true');
-  theme = signal<'dark' | 'light'>(
-    window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+  // An explicit choice from the toggle wins over the OS scheme. index.html applies the same
+  // saved choice before first paint, so an iOS Safari tab samples the right status-bar colour.
+  theme = signal<Theme>(
+    savedTheme() ?? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
   );
 
   constructor() {
@@ -176,7 +180,9 @@ export class DashboardComponent implements OnInit {
     });
 
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const onSystemChange = (e: MediaQueryListEvent) => this.theme.set(e.matches ? 'dark' : 'light');
+    const onSystemChange = (e: MediaQueryListEvent) => {
+      if (!savedTheme()) this.theme.set(e.matches ? 'dark' : 'light');
+    };
     mq.addEventListener('change', onSystemChange);
     inject(DestroyRef).onDestroy(() => mq.removeEventListener('change', onSystemChange));
   }
@@ -194,7 +200,14 @@ export class DashboardComponent implements OnInit {
   }
 
   toggleTheme(): void {
-    this.theme.set(this.theme() === 'dark' ? 'light' : 'dark');
+    const next = this.theme() === 'dark' ? 'light' : 'dark';
+    safeLocalStorageSet(THEME_KEY, next);
+    // An iOS Safari tab only samples the status-bar colour on load; prices reload from cache.
+    if (needsReloadForThemeChange()) {
+      location.reload();
+      return;
+    }
+    this.theme.set(next);
   }
 
   toggleVat(): void {
