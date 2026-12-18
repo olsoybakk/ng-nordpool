@@ -93,8 +93,10 @@
   font-size: 0.8125rem;
   cursor: pointer;
 
-  &:hover {
-    background: color-mix(in srgb, var(--glass-bg) 70%, var(--color-fill));
+  @media (hover: hover) {
+    &:hover {
+      background: color-mix(in srgb, var(--glass-bg) 70%, var(--color-fill));
+    }
   }
 }
 
@@ -124,8 +126,10 @@
     stroke: currentColor;
   }
 
-  &:hover {
-    background: color-mix(in srgb, var(--glass-bg) 70%, var(--color-fill));
+  @media (hover: hover) {
+    &:hover {
+      background: color-mix(in srgb, var(--glass-bg) 70%, var(--color-fill));
+    }
   }
 }
 
@@ -491,8 +495,10 @@
     min-width: 44px;
   }
 
-  &:hover {
-    background: var(--color-text);
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-text);
+    }
   }
 
   &:active {

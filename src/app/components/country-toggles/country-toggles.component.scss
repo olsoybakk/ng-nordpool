@@ -39,10 +39,13 @@
   opacity: 0.45;
   filter: grayscale(1);
 
-  &:hover:not(:disabled) {
-    opacity: 0.8;
-    filter: grayscale(0.4);
-    color: var(--color-text);
+  // See the dashboard's .toggle-btn: iOS keeps :hover after a tap.
+  @media (hover: hover) {
+    &:hover:not(:disabled):not(.flag-btn--active) {
+      opacity: 0.8;
+      filter: grayscale(0.4);
+      color: var(--color-text);
+    }
   }
 
   &--active {
@@ -80,8 +83,10 @@
   font-weight: 500;
   cursor: pointer;
 
-  &:hover {
-    background: var(--color-fill);
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-fill);
+    }
   }
 }
 
