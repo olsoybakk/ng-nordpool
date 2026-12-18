@@ -1,4 +1,4 @@
-import { THEME_KEY, needsReloadForThemeChange, savedTheme } from './theme';
+import { THEME_KEY, clearSavedTheme, needsReloadForThemeChange, savedTheme } from './theme';
 
 describe('savedTheme', () => {
   beforeEach(() => localStorage.clear());
@@ -16,6 +16,12 @@ describe('savedTheme', () => {
 
   it('ignores an unknown value', () => {
     localStorage.setItem(THEME_KEY, 'sepia');
+    expect(savedTheme()).toBeNull();
+  });
+
+  it('returns null after clearSavedTheme', () => {
+    localStorage.setItem(THEME_KEY, 'light');
+    clearSavedTheme();
     expect(savedTheme()).toBeNull();
   });
 });
