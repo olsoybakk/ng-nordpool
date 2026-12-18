@@ -252,6 +252,22 @@ describe('PricesEffects', () => {
     });
   });
 
+  describe('persistSelectedAreaOnly$', () => {
+    it('does not persist the initial (hydrated) value, only subsequent changes', async () => {
+      store.setState(rootState({ selectedAreaOnly: false }));
+      effects.persistSelectedAreaOnly$.subscribe();
+      expect(localStorage.getItem('selectedAreaOnly')).toBeNull();
+
+      store.setState(rootState({ selectedAreaOnly: true }));
+      await new Promise((r) => setTimeout(r, 0));
+      expect(localStorage.getItem('selectedAreaOnly')).toBe('true');
+
+      store.setState(rootState({ selectedAreaOnly: false }));
+      await new Promise((r) => setTimeout(r, 0));
+      expect(localStorage.getItem('selectedAreaOnly')).toBe('false');
+    });
+  });
+
   describe('persistSelectedDate$', () => {
     it('writes the date and a timestamp on selectDate', async () => {
       effects.persistSelectedDate$.subscribe();

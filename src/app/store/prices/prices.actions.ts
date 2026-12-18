@@ -48,6 +48,8 @@ export const setDateRangeDays = createAction(
   props<{ days: number }>(),
 );
 
+export const toggleSelectedAreaOnly = createAction('[Prices] Toggle Selected Area Only');
+
 export const setNotification = createAction(
   '[Prices] Set Notification',
   props<{ message: string }>(),

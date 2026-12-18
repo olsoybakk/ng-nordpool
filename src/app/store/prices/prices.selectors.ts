@@ -29,6 +29,23 @@ export const selectEnabledAreas = createSelector(selectEnabledCountries, (countr
   areasForCountries(countries),
 );
 
+export const selectSelectedAreaOnly = createSelector(
+  selectPricesState,
+  (state) => state.selectedAreaOnly,
+);
+
+/**
+ * Areas the line chart draws: every enabled area, or just the selected one when
+ * selectedAreaOnly is on. A selector (not a chart input) so _vm$ gets the new set in the same
+ * tick as the toggle — an input would render one frame with the previous set.
+ */
+export const selectVisibleAreas = createSelector(
+  selectEnabledAreas,
+  selectSelectedArea,
+  selectSelectedAreaOnly,
+  (areas, selected, only): PriceArea[] => (only ? [selected] : areas),
+);
+
 export const selectSelectedDate = createSelector(selectPricesState, (state) => state.selectedDate);
 
 export const selectDateRangeDays = createSelector(

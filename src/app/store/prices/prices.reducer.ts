@@ -65,6 +65,7 @@ export const initialState: PricesState = {
   enabledCountries: initialCountries,
   selectedDate: loadStoredDate(),
   dateRangeDays: isNaN(storedDays) ? 1 : storedDays,
+  selectedAreaOnly: localStorage.getItem('selectedAreaOnly') === 'true',
   allAreasLoadingCount: 0,
   error: null,
   notification: null,
@@ -142,6 +143,11 @@ export const pricesReducer = createReducer(
   on(PricesActions.setDateRangeDays, (state, { days }) => ({
     ...state,
     dateRangeDays: days,
+  })),
+
+  on(PricesActions.toggleSelectedAreaOnly, (state) => ({
+    ...state,
+    selectedAreaOnly: !state.selectedAreaOnly,
   })),
 
   on(PricesActions.setNotification, (state, { message }) => ({

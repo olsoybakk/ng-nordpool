@@ -190,6 +190,16 @@ describe('pricesReducer', () => {
       expect(state.notification).toBeNull();
     });
   });
+
+  describe('toggleSelectedAreaOnly', () => {
+    it('flips selectedAreaOnly on and off', () => {
+      const on = pricesReducer(clean, PricesActions.toggleSelectedAreaOnly());
+      expect(on.selectedAreaOnly).toBe(true);
+      expect(pricesReducer(on, PricesActions.toggleSelectedAreaOnly()).selectedAreaOnly).toBe(
+        false,
+      );
+    });
+  });
 });
 
 describe('hydrateCountries', () => {

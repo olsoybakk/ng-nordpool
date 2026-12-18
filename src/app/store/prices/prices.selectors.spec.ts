@@ -3,6 +3,7 @@ import {
   selectDailyStats,
   selectMergedAreaPrices,
   selectRangeStats,
+  selectVisibleAreas,
 } from './prices.selectors';
 import { HourlyPrice, PricesState } from '../../models/price.model';
 
@@ -15,6 +16,7 @@ const base: PricesState = {
   enabledCountries: ['NO'],
   selectedDate: '2026-05-17',
   dateRangeDays: 1,
+  selectedAreaOnly: false,
   allAreasLoadingCount: 0,
   error: null,
   notification: null,
@@ -153,5 +155,19 @@ describe('selectMergedAreaPrices', () => {
     const merged = selectMergedAreaPrices.projector(state);
     expect(merged['NO1']).toBeUndefined();
     expect(merged['NO2']).toEqual([p(100)]);
+  });
+});
+
+describe('selectVisibleAreas', () => {
+  it('returns every enabled area when selectedAreaOnly is off', () => {
+    expect(selectVisibleAreas.projector(['NO1', 'NO2', 'SE1'], 'NO2', false)).toEqual([
+      'NO1',
+      'NO2',
+      'SE1',
+    ]);
+  });
+
+  it('returns only the selected area when selectedAreaOnly is on', () => {
+    expect(selectVisibleAreas.projector(['NO1', 'NO2', 'SE1'], 'NO2', true)).toEqual(['NO2']);
   });
 });

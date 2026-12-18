@@ -23,10 +23,12 @@ import {
   selectDateRangeDays,
   selectNotification,
   selectEnabledCountries,
+  selectSelectedArea,
+  selectSelectedAreaOnly,
 } from '../../store';
-import { detectLocation, requestPriceData } from '../../store';
+import { detectLocation, requestPriceData, toggleSelectedAreaOnly } from '../../store';
 import { LanguageService } from '../../core/services/language.service';
-import { CountryCode } from '../../models/price.model';
+import { AREA_COUNTRY, CountryCode, PriceArea } from '../../models/price.model';
 import { BUILD_DATE } from '../../../environments/build-info';
 import { norgesprisOre } from '../../utils/pricing';
 import { localISODate } from '../../utils/date';
@@ -107,10 +109,21 @@ export class DashboardComponent implements OnInit {
    * areas alone, so alongside any other series it would put VAT-inclusive Norwegian prices on
    * the same axis as raw foreign ones — a comparison that looks valid and isn't. SYS counts as
    * "other" here: it is an unadjusted reference price, not a Norwegian market.
+   * With "selected area only" on, the chart shows a single series, so a Norwegian selected
+   * area is enough regardless of which other countries are enabled.
    */
   readonly norwayOnly = computed(() => {
+    if (this.selectedAreaOnly() && AREA_COUNTRY[this.selectedArea()] === 'NO') return true;
     const enabled = this.enabledCountries();
     return enabled.length === 1 && enabled[0] === 'NO';
+  });
+
+  /** Line mode draws only the selected area. Store state so the chart updates without a stale frame. */
+  readonly selectedAreaOnly = toSignal(this.store.select(selectSelectedAreaOnly), {
+    initialValue: false,
+  });
+  private readonly selectedArea = toSignal(this.store.select(selectSelectedArea), {
+    initialValue: 'NO1' as PriceArea,
   });
 
   menuOpen = signal(false);
@@ -173,6 +186,10 @@ export class DashboardComponent implements OnInit {
 
   toggleVat(): void {
     this.includeVat.update((v) => !v);
+  }
+
+  toggleSelectedAreaOnly(): void {
+    this.store.dispatch(toggleSelectedAreaOnly());
   }
 
   toggleNorgespris(): void {
