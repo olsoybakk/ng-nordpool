@@ -35,8 +35,8 @@ describe('needsReloadForThemeChange', () => {
     expect(needsReloadForThemeChange(nav(MAC, false, 5))).toBe(true);
   });
 
-  it('is false in an iOS home-screen app', () => {
-    expect(needsReloadForThemeChange(nav(IPHONE, true, 5))).toBe(false);
+  it('is true in an iOS home-screen app', () => {
+    expect(needsReloadForThemeChange(nav(IPHONE, true, 5))).toBe(true);
   });
 
   it('is false in desktop Safari, even if navigator.standalone is false', () => {
